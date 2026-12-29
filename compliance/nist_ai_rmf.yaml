@@ -1,0 +1,269 @@
+framework: "NIST AI RMF"
+description: "NIST AI Risk Management Framework (January 2023 v1.0 + Generative AI Profile July 2024)"
+version: "1.0"
+controls:
+  # GOVERN Function - Policies, roles, accountability for AI use
+  - control_id: "GOV-1-1"
+    control_name: "AI Governance Framework"
+    control_description: "Organization establishes policies, governance structures, roles, and accountability for responsible AI development and deployment"
+    risk_domain: "Governance"
+    remediation_expectation: "Document AI governance policy, define roles (CISO, AI leads), establish approval workflows, create oversight committee"
+    keywords:
+      - governance
+      - ai governance
+      - policy
+      - oversight
+      - approval
+      - accountability
+    model_triggers:
+      - missing_owner
+      - needs_review
+      - production
+    evidence_required:
+      - AI governance policy document
+      - Organizational chart with AI roles
+      - Approval workflow documentation
+    finding_categories:
+      - AI Governance
+
+  - control_id: "GOV-1-2"
+    control_name: "AI Risk Ownership"
+    control_description: "Organization assigns clear ownership and accountability for AI system risks"
+    risk_domain: "Governance"
+    remediation_expectation: "Assign model owners, define responsibilities, establish escalation paths"
+    keywords:
+      - ownership
+      - owner
+      - accountability
+      - responsible
+    model_triggers:
+      - missing_owner
+    evidence_required:
+      - Model ownership registry
+      - RACI matrix
+
+  - control_id: "GOV-2-1"
+    control_name: "AI Impact Assessment"
+    control_description: "Organization documents intended use, context, and potential impacts (positive/negative) of AI systems"
+    risk_domain: "Governance"
+    remediation_expectation: "Create impact assessment for each AI model, document use case, affected populations, potential harms"
+    keywords:
+      - impact
+      - assessment
+      - use case
+      - intended use
+      - risk
+    model_triggers:
+      - unknown_use_case
+      - sensitive_data
+      - internet_accessible
+    evidence_required:
+      - Impact assessment documents
+      - Use case descriptions
+
+  # MAP Function - Identify AI systems, establish context, document risks
+  - control_id: "MAP-1-1"
+    control_name: "AI System Inventory"
+    control_description: "Organization maintains complete inventory of AI systems in use, including location, purpose, inputs, outputs, and data flows"
+    risk_domain: "Mapping"
+    remediation_expectation: "Create AI model registry, document deployment platform, data sources, model lineage"
+    keywords:
+      - inventory
+      - ai systems
+      - deployment
+      - registry
+      - discovery
+      - model
+    model_triggers:
+      - unknown_use_case
+      - internet_accessible
+    evidence_required:
+      - AI system inventory spreadsheet
+      - Deployment topology diagrams
+
+  - control_id: "MAP-1-2"
+    control_name: "AI Resource Mapping"
+    control_description: "Organization maps data flows, compute resources, and third-party dependencies for AI systems"
+    risk_domain: "Mapping"
+    remediation_expectation: "Document data sources, compute platforms (Azure, AWS), third-party model providers, integration points"
+    keywords:
+      - mapping
+      - data flow
+      - resources
+      - dependencies
+      - azure
+      - aws
+    model_triggers:
+      - internet_accessible
+      - used_by_agent
+    evidence_required:
+      - Data flow diagrams
+      - Resource dependency charts
+
+  - control_id: "MAP-2-1"
+    control_name: "AI Risk Context"
+    control_description: "Organization documents risk context for each AI system (criticality, data sensitivity, user population)"
+    risk_domain: "Mapping"
+    remediation_expectation: "Define risk profile per AI model, classify data sensitivity, identify critical systems"
+    keywords:
+      - risk
+      - context
+      - criticality
+      - sensitivity
+      - data classification
+    model_triggers:
+      - sensitive_data
+      - internet_accessible
+      - production
+    evidence_required:
+      - Risk context documentation
+      - Data classification records
+
+  # MEASURE Function - Assess and track AI risks over time
+  - control_id: "MEASURE-1-1"
+    control_name: "AI Risk Assessment"
+    control_description: "Organization conducts risk assessments for AI systems, identifying potential risks (bias, safety, security, privacy)"
+    risk_domain: "Measurement"
+    remediation_expectation: "Perform risk assessment, document findings, score risk level, prioritize mitigations"
+    keywords:
+      - risk assessment
+      - evaluation
+      - testing
+      - metrics
+      - audit
+    model_triggers:
+      - missing_evaluation
+      - missing_red_team
+      - high_risk
+    evidence_required:
+      - Risk assessment reports
+      - Risk scoring methodology
+      - Assessment evidence
+
+  - control_id: "MEASURE-1-2"
+    control_name: "AI Model Evaluation"
+    control_description: "Organization evaluates AI model performance, safety, and alignment with intended use"
+    risk_domain: "Measurement"
+    remediation_expectation: "Conduct model evaluations (functional, safety, security), document results, establish baselines"
+    keywords:
+      - evaluation
+      - performance
+      - safety
+      - alignment
+      - testing
+      - red team
+    model_triggers:
+      - missing_evaluation
+      - missing_red_team
+    evidence_required:
+      - Evaluation reports
+      - Red team summaries
+      - Performance metrics
+
+  - control_id: "MEASURE-2-1"
+    control_name: "AI Monitoring and Logging"
+    control_description: "Organization implements monitoring and logging for AI system behavior, performance, and security events"
+    risk_domain: "Measurement"
+    remediation_expectation: "Enable logging, monitor model performance drift, track security events, maintain audit logs"
+    keywords:
+      - monitoring
+      - logging
+      - audit
+      - detection
+      - metrics
+    model_triggers:
+      - missing_logging
+      - internet_accessible
+    evidence_required:
+      - Logging configuration
+      - Monitoring dashboards
+      - Audit logs
+
+  - control_id: "MEASURE-3-1"
+    control_name: "AI Bias and Fairness Assessment"
+    control_description: "Organization assesses AI models for bias and implements fairness metrics"
+    risk_domain: "Measurement"
+    remediation_expectation: "Test for bias across demographic groups, document fairness metrics, establish mitigation strategies"
+    keywords:
+      - bias
+      - fairness
+      - discrimination
+      - equity
+    model_triggers:
+      - sensitive_data
+      - internet_accessible
+    evidence_required:
+      - Bias assessment reports
+      - Fairness metrics
+
+  # MANAGE Function - Implement mitigations and respond to AI risks
+  - control_id: "MANAGE-1-1"
+    control_name: "AI Risk Mitigation Planning"
+    control_description: "Organization develops and implements mitigation strategies for identified AI risks"
+    risk_domain: "Management"
+    remediation_expectation: "Create mitigation plans, assign owners, track implementation, verify effectiveness"
+    keywords:
+      - mitigation
+      - control
+      - remediation
+      - response
+    model_triggers:
+      - high_risk
+      - needs_review
+    evidence_required:
+      - Mitigation plans
+      - Control implementation evidence
+      - Tracking spreadsheets
+
+  - control_id: "MANAGE-1-2"
+    control_name: "AI Incident Response"
+    control_description: "Organization establishes incident response procedures for AI system failures, attacks, or misuse"
+    risk_domain: "Management"
+    remediation_expectation: "Define incident response procedures, establish escalation paths, document incidents"
+    keywords:
+      - incident
+      - response
+      - failure
+      - attack
+      - breach
+    model_triggers:
+      - internet_accessible
+      - production
+    evidence_required:
+      - Incident response procedures
+      - Incident logs
+
+  - control_id: "MANAGE-2-1"
+    control_name: "AI Content Filtering and Guardrails"
+    control_description: "Organization implements content filtering, safety guardrails, and output validation for AI systems"
+    risk_domain: "Management"
+    remediation_expectation: "Deploy content filters, implement output validation, establish safety guardrails"
+    keywords:
+      - content filter
+      - guardrails
+      - safety
+      - filtering
+      - validation
+    model_triggers:
+      - no_content_filter
+      - internet_accessible
+    evidence_required:
+      - Filter configuration documentation
+      - Safety testing results
+
+  - control_id: "MANAGE-3-1"
+    control_name: "AI Third-Party Risk Management"
+    control_description: "Organization manages risks from third-party AI models, datasets, and tools"
+    risk_domain: "Management"
+    remediation_expectation: "Evaluate third-party vendors, assess model/data provenance, establish contractual requirements"
+    keywords:
+      - third party
+      - vendor
+      - supply chain
+      - dependency
+    model_triggers:
+      - production
+      - sensitive_data
+    evidence_required:
+      - Vendor assessment records
+      - Contracts and SLAs

@@ -1,0 +1,96 @@
+[
+  {
+    "control_id": "NISTAIRMF-GOVERN",
+    "framework": "NIST_AI_RMF",
+    "title": "Govern",
+    "family": "Governance",
+    "description": "Policies, roles, accountability, and oversight are established so AI risk can be directed and monitored consistently across the organization.",
+    "primary_objective": "Show that accountable AI roles, governing policy, and approval structures exist and are current.",
+    "evidence_sources": [
+      "AI policy artifact",
+      "Model inventory ownership records",
+      "Approval workflow records"
+    ],
+    "relevant_gap_types": [
+      "policy_missing",
+      "policy_stale",
+      "missing_human_oversight"
+    ],
+    "monitored_tables": [],
+    "policy_artifact_required": true,
+    "scoring_weight": 100,
+    "article_reference": "Govern"
+  },
+  {
+    "control_id": "NISTAIRMF-MAP",
+    "framework": "NIST_AI_RMF",
+    "title": "Map",
+    "family": "Context Establishment",
+    "description": "The intended use, operating context, affected people, and impact boundaries of the AI system are documented and understood.",
+    "primary_objective": "Document intended use, business context, and affected data / users for every AI system.",
+    "evidence_sources": [
+      "Model inventory use case field",
+      "Business owner assignment",
+      "Model card or system description"
+    ],
+    "relevant_gap_types": [
+      "missing_technical_doc",
+      "missing_transparency",
+      "policy_missing"
+    ],
+    "monitored_tables": [],
+    "policy_artifact_required": true,
+    "scoring_weight": 100,
+    "article_reference": "Map"
+  },
+  {
+    "control_id": "NISTAIRMF-MEASURE",
+    "framework": "NIST_AI_RMF",
+    "title": "Measure",
+    "family": "Measurement and Validation",
+    "description": "The AI system is evaluated with evidence that supports risk characterization, including testing, monitoring, and runtime visibility.",
+    "primary_objective": "Attach evaluation, red-team, and runtime logging evidence to every sensitive or production AI system.",
+    "evidence_sources": [
+      "Evaluation reports",
+      "Red team summary (llm-red-team-ci)",
+      "Diagnostic logging evidence"
+    ],
+    "relevant_gap_types": [
+      "high_risk_no_assessment",
+      "missing_log",
+      "missing_technical_doc"
+    ],
+    "monitored_tables": [
+      "AzureActivity",
+      "SecurityEvent",
+      "SecurityAlert"
+    ],
+    "policy_artifact_required": false,
+    "scoring_weight": 100,
+    "article_reference": "Measure"
+  },
+  {
+    "control_id": "NISTAIRMF-MANAGE",
+    "framework": "NIST_AI_RMF",
+    "title": "Manage",
+    "family": "Risk Response",
+    "description": "Risk responses, approvals, operator controls, and ongoing treatment actions are executed and maintained throughout the lifecycle.",
+    "primary_objective": "Evidence approved deployment decisions and human override paths for production and agentic AI systems.",
+    "evidence_sources": [
+      "Approval status",
+      "Operator runbook",
+      "Risk acceptance records"
+    ],
+    "relevant_gap_types": [
+      "policy_missing",
+      "missing_human_oversight",
+      "missing_log"
+    ],
+    "monitored_tables": [
+      "AzureActivity"
+    ],
+    "policy_artifact_required": true,
+    "scoring_weight": 100,
+    "article_reference": "Manage"
+  }
+]

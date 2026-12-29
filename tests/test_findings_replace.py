@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from app.database import get_db
+from app.database import JsonDatabase, get_db
 from app.models import NormalizedFinding
 
 
@@ -66,3 +66,43 @@ def test_replace_findings_preserves_ai_governance_category():
 
     assert findings == {"NEW-001", "AI-AGENT-001"}
 
+
+def test_replace_findings_for_source_tools_replaces_only_prowler(tmp_path):
+    db = JsonDatabase(tmp_path / "store.json")
+
+    def finding(finding_id: str, source_tool: str) -> NormalizedFinding:
+        return NormalizedFinding(
+            finding_id=finding_id,
+            title=finding_id,
+            description=f"{finding_id} description",
+            provider="Azure",
+            service="Storage",
+            resource_id=f"resource-{finding_id}",
+            resource_name=f"resource-{finding_id}",
+            severity="High",
+            status="open",
+            category="Cloud Security Posture",
+            source_tool=source_tool,
+            remediation="Fix it",
+            evidence_references=[],
+            created_at="2026-06-05T00:00:00Z",
+        )
+
+    db.save_findings(
+        [
+            finding("PROWLER-OLD", "Prowler"),
+            finding("AZURE-POLICY", "Azure Policy"),
+            finding("AGENT-TRACE", "Agent Trace"),
+        ]
+    )
+
+    db.replace_findings_for_source_tools(
+        [finding("PROWLER-NEW", "Prowler")],
+        source_tools=["Prowler"],
+    )
+
+    assert {item.finding_id for item in db.get_findings()} == {
+        "PROWLER-NEW",
+        "AZURE-POLICY",
+        "AGENT-TRACE",
+    }

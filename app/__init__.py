@@ -1,4 +1,4 @@
-"""ControlLens AI application package."""
+"""Application package for the AI Control Tower."""
 
 __all__ = ["__version__"]
 

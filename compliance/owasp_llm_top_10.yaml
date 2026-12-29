@@ -1,0 +1,240 @@
+framework: "OWASP LLM Top 10"
+description: "OWASP Top 10 for Large Language Model Applications - Critical safety and security risks unique to AI-powered systems"
+version: "2024"
+controls:
+  - control_id: "LLM01"
+    control_name: "Prompt Injection"
+    control_description: "Manipulating model instructions to bypass guardrails and leak data through unvalidated user inputs"
+    risk_domain: "Input Handling"
+    remediation_expectation: "Implement input validation, prompt filtering, user context isolation, content guardrails, and red-team testing"
+    keywords:
+      - prompt injection
+      - prompt manipulation
+      - bypass guardrails
+      - jailbreak
+      - instruction manipulation
+      - data leakage
+    model_triggers:
+      - internet_accessible
+      - no_content_filter
+      - missing_red_team
+    evidence_required:
+      - Input validation policies
+      - Prompt injection test results
+      - Guardrail configuration
+      - Red team findings
+    finding_categories:
+      - Prompt Injection
+
+  - control_id: "LLM02"
+    control_name: "Sensitive Information Disclosure"
+    control_description: "LLM leaks proprietary data, PII, or internal logic in outputs"
+    risk_domain: "Data Privacy"
+    remediation_expectation: "Implement data classification, PII detection, output filtering, access controls, monitoring, and data minimization"
+    keywords:
+      - information disclosure
+      - data leakage
+      - pii
+      - proprietary data
+      - confidential information
+      - internal logic exposure
+    model_triggers:
+      - sensitive_data
+      - internet_accessible
+      - missing_logging
+    evidence_required:
+      - Data classification records
+      - PII detection policies
+      - Output filtering logs
+      - Access control documentation
+    finding_categories:
+      - Information Disclosure
+
+  - control_id: "LLM03"
+    control_name: "Supply Chain Vulnerabilities"
+    control_description: "Compromised third-party datasets, models, or plugins introduce risk into the AI stack"
+    risk_domain: "Supply Chain"
+    remediation_expectation: "Assess third-party vendors, verify model/dataset integrity, implement SBOMs, audit dependencies, establish contracts"
+    keywords:
+      - supply chain
+      - third party
+      - compromised models
+      - compromised datasets
+      - compromised plugins
+      - vendor risk
+      - dependency
+      - sbom
+    model_triggers:
+      - production
+      - internet_accessible
+    evidence_required:
+      - Vendor assessment records
+      - SBOM analysis
+      - Model integrity verification
+      - SLA documentation
+    finding_categories:
+      - Supply Chain
+
+  - control_id: "LLM04"
+    control_name: "Data and Model Poisoning"
+    control_description: "Tampering with training data to corrupt the model's responses and behavior"
+    risk_domain: "Data Integrity"
+    remediation_expectation: "Validate training data quality, implement data provenance tracking, monitor for anomalies, audit training datasets"
+    keywords:
+      - data poisoning
+      - model poisoning
+      - training data tampering
+      - corrupted training
+      - malicious data
+      - data integrity
+    model_triggers:
+      - sensitive_data
+      - needs_review
+    evidence_required:
+      - Data validation procedures
+      - Training data audit logs
+      - Data provenance documentation
+      - Anomaly monitoring records
+    finding_categories:
+      - Data Poisoning
+
+  - control_id: "LLM05"
+    control_name: "Improper Output Handling"
+    control_description: "Trusting model outputs blindly, leading to downstream exploits (e.g., executing malicious generated code)"
+    risk_domain: "Output Safety"
+    remediation_expectation: "Sanitize outputs, validate before use, avoid direct code execution, implement output constraints, sandbox execution"
+    keywords:
+      - output handling
+      - code execution
+      - malicious code
+      - untrusted output
+      - output injection
+      - blind trust
+    model_triggers:
+      - internet_accessible
+      - missing_evaluation
+    evidence_required:
+      - Output validation procedures
+      - Code review findings
+      - Sanitization implementation
+      - Sandbox testing results
+    finding_categories:
+      - Output Handling
+
+  - control_id: "LLM06"
+    control_name: "Excessive Agency"
+    control_description: "Granting a model too much autonomy to take unmonitored actions without proper controls"
+    risk_domain: "Autonomy Control"
+    remediation_expectation: "Implement action approval workflows, audit agent actions, limit permissions, monitor behavior, establish guardrails"
+    keywords:
+      - excessive agency
+      - autonomous agent
+      - agent autonomy
+      - unmonitored actions
+      - excessive permissions
+      - agent control
+    model_triggers:
+      - used_by_agent
+      - internet_accessible
+      - needs_review
+    evidence_required:
+      - Agent action logs
+      - Approval workflow documentation
+      - Permission matrix
+      - Monitoring dashboards
+    finding_categories:
+      - Agency Control
+
+  - control_id: "LLM07"
+    control_name: "System Prompt Leakage"
+    control_description: "Exposure of hidden system prompts or internal operations through prompt injection or reverse engineering"
+    risk_domain: "Information Leakage"
+    remediation_expectation: "Protect system prompts, implement input validation, monitor for leakage attempts, use output filtering"
+    keywords:
+      - system prompt leakage
+      - prompt exposure
+      - internal operations
+      - reverse engineering
+      - hidden instructions
+      - prompt extraction
+    model_triggers:
+      - internet_accessible
+      - missing_red_team
+    evidence_required:
+      - System prompt protection policies
+      - Leakage detection logs
+      - Monitoring procedures
+      - Red team test results
+    finding_categories:
+      - Information Leakage
+
+  - control_id: "LLM08"
+    control_name: "Vector and Embedding Weaknesses"
+    control_description: "Flaws in RAG pipelines that allow corrupted vectors or retrieval manipulation"
+    risk_domain: "RAG Security"
+    remediation_expectation: "Validate vector sources, implement embedding verification, audit RAG pipelines, monitor retrieval quality"
+    keywords:
+      - vector database
+      - embedding
+      - rag
+      - retrieval augmented generation
+      - vector corruption
+      - retrieval poisoning
+      - retrieval manipulation
+    model_triggers:
+      - used_by_agent
+      - sensitive_data
+      - missing_logging
+    evidence_required:
+      - RAG pipeline documentation
+      - Vector source validation
+      - Embedding verification procedures
+      - Retrieval quality monitoring logs
+    finding_categories:
+      - RAG Security
+
+  - control_id: "LLM09"
+    control_name: "Misinformation"
+    control_description: "Hallucinations or generated content that is factually false or misleading"
+    risk_domain: "Content Accuracy"
+    remediation_expectation: "Implement fact-checking, grounding in reliable data, limit hallucination potential, add disclaimers, monitor outputs"
+    keywords:
+      - misinformation
+      - hallucination
+      - factually false
+      - misleading content
+      - false information
+      - unreliable output
+    model_triggers:
+      - internet_accessible
+      - missing_evaluation
+    evidence_required:
+      - Fact-checking procedures
+      - Grounding mechanism documentation
+      - Hallucination monitoring logs
+      - Output verification results
+    finding_categories:
+      - Misinformation
+
+  - control_id: "LLM10"
+    control_name: "Unbounded Consumption"
+    control_description: "Resource-heavy model loops that lead to Denial of Service through cost exhaustion or resource depletion"
+    risk_domain: "Resource Management"
+    remediation_expectation: "Implement rate limiting, token quotas, cost budgets, consumption alerts, automated throttling, loop detection"
+    keywords:
+      - unbounded consumption
+      - denial of service
+      - cost exhaustion
+      - resource depletion
+      - infinite loops
+      - token limits
+      - rate limiting
+    model_triggers:
+      - internet_accessible
+    evidence_required:
+      - Rate limiting configuration
+      - Token quota enforcement
+      - Cost monitoring setup
+      - Loop detection procedures
+    finding_categories:
+      - Resource Management

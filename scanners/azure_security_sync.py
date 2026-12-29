@@ -17,6 +17,7 @@ from app.config import get_settings
 from app.models import NormalizedFinding, utcnow_iso
 from scanners.github_artifacts import ingest_github_artifacts
 from scanners.prowler_adapter import parse_prowler_file
+from scanners.prowler_api import ProwlerAPIError, fetch_prowler_api_findings
 
 MANAGEMENT_SCOPE = "https://management.azure.com/.default"
 POLICY_STATES_API_VERSION = "2024-10-01"
@@ -310,27 +311,56 @@ class AzureSecuritySyncAdapter:
 
     def _collect_prowler_findings(self) -> AzureSecuritySyncResult:
         result = AzureSecuritySyncResult(mode="local-prowler")
+        if self.settings.prowler_api_key:
+            result.mode = "prowler-api"
+            try:
+                api_findings = fetch_prowler_api_findings(
+                    api_url=self.settings.prowler_api_url,
+                    api_key=self.settings.prowler_api_key,
+                    page_size=self.settings.prowler_api_page_size,
+                    session=self._session,
+                )
+            except ProwlerAPIError as exc:
+                result.warnings.append(str(exc))
+            else:
+                result.findings.extend(api_findings)
+
         if self.settings.enable_local_prowler_execution:
             warning = self._maybe_execute_local_prowler()
             if warning:
                 result.warnings.append(warning)
 
-        candidate_files = _find_prowler_output_candidates(
-            self.settings.prowler_output_dir,
-            filename_prefix=self.settings.prowler_output_filename_prefix,
+        include_local_output = getattr(self.settings, "prowler_include_local_output", True)
+        candidate_files = (
+            _find_prowler_output_candidates(
+                self.settings.prowler_output_dir,
+                filename_prefix=self.settings.prowler_output_filename_prefix,
+            )
+            if include_local_output
+            else []
         )
+        loaded_providers = {finding.provider.strip().lower() for finding in result.findings}
         for candidate in candidate_files:
             try:
                 findings = parse_prowler_file(candidate)
             except Exception as exc:  # pragma: no cover - depends on external file contents
                 result.warnings.append(f"Failed to parse Prowler output {candidate.name}: {exc}")
                 continue
-            if findings:
-                result.findings.extend(findings)
-                result.source_counts["Prowler"] = len(findings)
-                return result
+            candidate_providers = {finding.provider.strip().lower() for finding in findings}
+            new_providers = candidate_providers - loaded_providers
+            if new_providers:
+                result.findings.extend(
+                    finding for finding in findings if finding.provider.strip().lower() in new_providers
+                )
+                loaded_providers.update(new_providers)
 
-        result.warnings.append("Prowler findings were not loaded because no native Prowler output file was found.")
+        result.findings = _deduplicate_findings(result.findings)
+        if result.findings:
+            result.source_counts["Prowler"] = len(result.findings)
+        elif self.settings.prowler_api_key:
+            result.warnings.append("Prowler API and local output sources returned no failing findings.")
+        else:
+            result.warnings.append("Prowler findings were not loaded because no native Prowler output file was found.")
         return result
 
     def _maybe_execute_local_prowler(self) -> str | None:
@@ -339,17 +369,22 @@ class AzureSecuritySyncAdapter:
             return "ENABLE_LOCAL_PROWLER_EXECUTION=true is set, but the prowler binary is not available on PATH."
 
         auth_flag = _prowler_auth_flag(self.credential_label, self.settings.azure_auth_mode)
+        output_filename = (
+            f"{self.settings.prowler_output_filename_prefix}-"
+            f"{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}"
+        )
         command = [
             prowler_binary,
             "azure",
             auth_flag,
+            "--ignore-exit-code-3",
             "--output-formats",
             "json-ocsf",
             "csv",
             "--output-directory",
             str(self.settings.prowler_output_dir),
             "--output-filename",
-            self.settings.prowler_output_filename_prefix,
+            output_filename,
         ]
         subscriptions = [item.strip() for item in self.settings.azure_subscription_id.split(",") if item.strip()]
         if subscriptions:
@@ -602,25 +637,33 @@ def _find_prowler_output_candidates(directory: Path, filename_prefix: str) -> Li
             path
             for path in directory.rglob("*.json")
             if "compliance" not in {part.lower() for part in path.parts}
-            and (filename_prefix in path.name or "prowler-output" in path.name.lower())
+            and (
+                filename_prefix in path.name
+                or "prowler-output" in path.name.lower()
+                or path.name.lower().startswith("controllens-")
+            )
         ],
         key=lambda path: path.stat().st_mtime,
         reverse=True,
     )
-    if json_candidates:
-        return json_candidates[:3]
-
     csv_candidates = sorted(
         [
             path
             for path in directory.rglob("*.csv")
             if "compliance" not in {part.lower() for part in path.parts}
-            and (filename_prefix in path.name or "prowler-output" in path.name.lower())
+            and (
+                filename_prefix in path.name
+                or "prowler-output" in path.name.lower()
+                or path.name.lower().startswith("controllens-")
+            )
         ],
         key=lambda path: path.stat().st_mtime,
         reverse=True,
     )
-    return csv_candidates[:3]
+    # Keep CSV candidates as a fallback when a native JSON report is partial or
+    # malformed.  The collector stops after the first candidate that yields
+    # findings, so a healthy JSON-OCSF report is still preferred.
+    return json_candidates[:20] + csv_candidates[:20]
 
 
 def _prowler_auth_flag(credential_label: str, auth_mode: str) -> str:

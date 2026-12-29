@@ -1,0 +1,47 @@
+policy_name: Innovation Labs — Company AI Policy
+version: v1
+extends: baseline
+description: |
+  Internal experimentation business unit. The company still inherits the
+  baseline guardrails, but approved non-production experimentation is faster.
+rules:
+  - rule_id: COMP-001
+    actions:
+      - call_external_tool
+      - send_email
+      - invoke_webhook
+      - open_jira_ticket
+    decision: allow
+    when:
+      environment:
+        - development
+        - sandbox
+    reason: Innovation Labs allows outbound experimentation in non-production.
+
+  - rule_id: COMP-002
+    actions:
+      - fine_tune_model
+      - upload_training_data
+      - register_dataset
+    decision: allow
+    when:
+      environment:
+        - development
+        - sandbox
+      data_classification:
+        - public
+        - internal
+    reason: Non-sensitive experimentation datasets are approved for sandbox and development use.
+
+  - rule_id: COMP-003
+    actions:
+      - use_model
+    decision: allow
+    when:
+      environment:
+        - development
+      model_provider:
+        - public_openai
+        - public_anthropic
+        - open_source_hub
+    reason: Innovation Labs permits public-model evaluation in development with logging.

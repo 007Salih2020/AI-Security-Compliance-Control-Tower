@@ -1,0 +1,48 @@
+[
+  {
+    "control_id": "HITRUST-09.a",
+    "framework": "HITRUST",
+    "title": "Audit Logging",
+    "family": "Logging",
+    "description": "Audit logs should be generated and maintained to support operational security monitoring and regulatory review.",
+    "primary_objective": "Maintain reliable logging coverage and retention.",
+    "evidence_sources": [
+      "Sentinel tables",
+      "Retention configuration"
+    ],
+    "relevant_gap_types": [
+      "missing_log",
+      "stale_ingestion",
+      "retention_issue"
+    ],
+    "monitored_tables": [
+      "SigninLogs",
+      "SecurityAlert",
+      "SecurityIncident"
+    ],
+    "policy_artifact_required": false,
+    "scoring_weight": 100
+  },
+  {
+    "control_id": "HITRUST-10.m",
+    "framework": "HITRUST",
+    "title": "Incident Monitoring and Response Workflow",
+    "family": "Incident Response",
+    "description": "Security alerts should progress into managed incident workflows so remediation and response can be tracked.",
+    "primary_objective": "Ensure alerts are operationalized as incidents when triage thresholds are met.",
+    "evidence_sources": [
+      "SecurityAlert",
+      "SecurityIncident"
+    ],
+    "relevant_gap_types": [
+      "no_incidents",
+      "health_failure"
+    ],
+    "monitored_tables": [
+      "SecurityAlert",
+      "SecurityIncident"
+    ],
+    "policy_artifact_required": false,
+    "scoring_weight": 100
+  }
+]

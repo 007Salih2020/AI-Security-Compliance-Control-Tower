@@ -1,0 +1,220 @@
+[
+  {
+    "control_id": "ISO42001-A.2.2",
+    "framework": "ISO42001",
+    "title": "AI Policy",
+    "family": "Policies for the AI System",
+    "description": "The organization shall establish and maintain an AI policy that aligns with its objectives, is approved by leadership, and is communicated to interested parties.",
+    "primary_objective": "Demonstrate an approved, current AI policy that governs design, development, deployment and use of AI systems.",
+    "evidence_sources": [
+      "AI policy artifact",
+      "Leadership approval record",
+      "Policy distribution evidence"
+    ],
+    "relevant_gap_types": [
+      "policy_missing",
+      "policy_stale"
+    ],
+    "monitored_tables": [],
+    "policy_artifact_required": true,
+    "scoring_weight": 100,
+    "article_reference": "Annex A.2.2"
+  },
+  {
+    "control_id": "ISO42001-A.3.2",
+    "framework": "ISO42001",
+    "title": "AI Roles and Responsibilities",
+    "family": "Internal Organization",
+    "description": "Roles and responsibilities for the AI management system shall be defined, documented and communicated, including accountability for AI risk decisions.",
+    "primary_objective": "Show every AI/LLM system has a named accountable owner and a documented governance role.",
+    "evidence_sources": [
+      "RACI / role assignments",
+      "Model inventory ownership records"
+    ],
+    "relevant_gap_types": [
+      "missing_human_oversight",
+      "policy_missing"
+    ],
+    "monitored_tables": [],
+    "policy_artifact_required": true,
+    "scoring_weight": 100,
+    "article_reference": "Annex A.3.2"
+  },
+  {
+    "control_id": "ISO42001-A.5.2",
+    "framework": "ISO42001",
+    "title": "AI System Impact Assessment",
+    "family": "Assessing Impacts of AI Systems",
+    "description": "The organization shall assess the potential impact of its AI systems on individuals, groups, and society, including fairness, safety, privacy and rights.",
+    "primary_objective": "Maintain documented impact assessments for every high-risk and customer-facing AI system, refreshed on material change.",
+    "evidence_sources": [
+      "AI impact assessment template",
+      "Completed assessments per system",
+      "Review cadence records"
+    ],
+    "relevant_gap_types": [
+      "high_risk_no_assessment",
+      "missing_technical_doc",
+      "policy_stale"
+    ],
+    "monitored_tables": [],
+    "policy_artifact_required": true,
+    "scoring_weight": 100,
+    "article_reference": "Annex A.5.2"
+  },
+  {
+    "control_id": "ISO42001-A.6.1.2",
+    "framework": "ISO42001",
+    "title": "AI System Lifecycle Objectives",
+    "family": "AI System Life Cycle",
+    "description": "Objectives for each stage of the AI system life cycle (design, development, verification, deployment, operation, monitoring and retirement) shall be defined and tracked.",
+    "primary_objective": "Demonstrate that each model in the inventory is in a known lifecycle stage with active monitoring and a defined retirement plan.",
+    "evidence_sources": [
+      "Model inventory lifecycle field",
+      "Deployment approval workflow",
+      "Decommissioning evidence"
+    ],
+    "relevant_gap_types": [
+      "missing_technical_doc",
+      "policy_stale",
+      "high_risk_no_assessment"
+    ],
+    "monitored_tables": [],
+    "policy_artifact_required": true,
+    "scoring_weight": 100,
+    "article_reference": "Annex A.6.1.2"
+  },
+  {
+    "control_id": "ISO42001-A.6.2.4",
+    "framework": "ISO42001",
+    "title": "Verification and Validation of the AI System",
+    "family": "AI System Life Cycle",
+    "description": "AI systems shall be verified and validated to demonstrate they meet specified requirements, including performance, robustness, safety and intended use.",
+    "primary_objective": "Show evidence of pre-deployment evaluation and adversarial testing for every production AI system.",
+    "evidence_sources": [
+      "Evaluation report (Braintrust / OpenEvals / local)",
+      "Red team summary (llm-red-team-ci)",
+      "Validation test results"
+    ],
+    "relevant_gap_types": [
+      "high_risk_no_assessment",
+      "missing_technical_doc"
+    ],
+    "monitored_tables": [],
+    "policy_artifact_required": false,
+    "scoring_weight": 100,
+    "article_reference": "Annex A.6.2.4"
+  },
+  {
+    "control_id": "ISO42001-A.6.2.6",
+    "framework": "ISO42001",
+    "title": "AI System Operation and Monitoring",
+    "family": "AI System Life Cycle",
+    "description": "AI systems in operation shall be continuously monitored for drift, anomalies and unintended behavior, with logged evidence retained for review.",
+    "primary_objective": "Confirm operational logging, drift monitoring and incident handling for production AI systems.",
+    "evidence_sources": [
+      "Diagnostic logs",
+      "Drift / evaluation telemetry",
+      "Incident records"
+    ],
+    "relevant_gap_types": [
+      "missing_log",
+      "stale_ingestion",
+      "health_failure",
+      "retention_issue"
+    ],
+    "monitored_tables": [
+      "AzureActivity",
+      "SecurityEvent",
+      "SecurityAlert",
+      "SecurityIncident"
+    ],
+    "policy_artifact_required": false,
+    "scoring_weight": 100,
+    "article_reference": "Annex A.6.2.6"
+  },
+  {
+    "control_id": "ISO42001-A.7.4",
+    "framework": "ISO42001",
+    "title": "Quality of Data for AI Systems",
+    "family": "Data for AI Systems",
+    "description": "The organization shall define and maintain criteria for the quality of data used in AI systems, including relevance, accuracy, completeness and freedom from bias.",
+    "primary_objective": "Demonstrate documented data-quality criteria and verification for training, fine-tuning and grounding data.",
+    "evidence_sources": [
+      "Data classification register",
+      "Data quality checks",
+      "Bias/fairness evaluations"
+    ],
+    "relevant_gap_types": [
+      "missing_technical_doc",
+      "policy_missing"
+    ],
+    "monitored_tables": [],
+    "policy_artifact_required": true,
+    "scoring_weight": 100,
+    "article_reference": "Annex A.7.4"
+  },
+  {
+    "control_id": "ISO42001-A.8.2",
+    "framework": "ISO42001",
+    "title": "System Documentation and Information for Users",
+    "family": "Information for Interested Parties",
+    "description": "Sufficient information about the AI system shall be made available to users and other interested parties to enable informed and appropriate use.",
+    "primary_objective": "Maintain model cards, instructions for use and limitations disclosure for every customer-facing AI system.",
+    "evidence_sources": [
+      "Model cards",
+      "User-facing AI disclosures",
+      "Limitations documentation"
+    ],
+    "relevant_gap_types": [
+      "missing_transparency",
+      "missing_technical_doc"
+    ],
+    "monitored_tables": [],
+    "policy_artifact_required": true,
+    "scoring_weight": 100,
+    "article_reference": "Annex A.8.2"
+  },
+  {
+    "control_id": "ISO42001-A.9.2",
+    "framework": "ISO42001",
+    "title": "Processes for Responsible Use of AI Systems",
+    "family": "Use of AI Systems",
+    "description": "The organization shall define processes for the responsible use of AI systems, including the boundaries of intended use and human oversight requirements.",
+    "primary_objective": "Show human-in-the-loop or human-on-the-loop oversight is defined and operational for agentic and high-risk systems.",
+    "evidence_sources": [
+      "Operator runbooks",
+      "Human oversight design records",
+      "Override / interrupt evidence"
+    ],
+    "relevant_gap_types": [
+      "missing_human_oversight",
+      "policy_missing"
+    ],
+    "monitored_tables": [],
+    "policy_artifact_required": true,
+    "scoring_weight": 100,
+    "article_reference": "Annex A.9.2"
+  },
+  {
+    "control_id": "ISO42001-A.10.2",
+    "framework": "ISO42001",
+    "title": "Allocation of Responsibilities with Suppliers and Third Parties",
+    "family": "Third-Party Relationships",
+    "description": "Responsibilities for the AI system across the organization, suppliers, partners and third parties shall be defined and agreed.",
+    "primary_objective": "Show contractual responsibility allocation and supplier oversight for every externally-supplied model or AI service.",
+    "evidence_sources": [
+      "Supplier AI clauses",
+      "Third-party model risk reviews",
+      "Vendor inventory"
+    ],
+    "relevant_gap_types": [
+      "policy_missing",
+      "policy_stale"
+    ],
+    "monitored_tables": [],
+    "policy_artifact_required": true,
+    "scoring_weight": 100,
+    "article_reference": "Annex A.10.2"
+  }
+]

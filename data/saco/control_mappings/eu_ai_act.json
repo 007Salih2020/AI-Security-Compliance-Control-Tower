@@ -1,0 +1,187 @@
+[
+  {
+    "control_id": "EUAIA-Art9",
+    "framework": "EU_AI_ACT",
+    "title": "Risk management system for high-risk AI systems",
+    "family": "Risk Management",
+    "description": "Providers of high-risk AI systems must establish, implement, document and maintain a continuous risk management system covering the entire lifecycle of the system.",
+    "primary_objective": "Demonstrate that every high-risk model has a current, documented risk assessment with mitigation actions tracked.",
+    "evidence_sources": [
+      "Model risk register",
+      "Red team summary (llm-red-team-ci)",
+      "Risk acceptance approvals"
+    ],
+    "relevant_gap_types": [
+      "high_risk_no_assessment",
+      "policy_missing",
+      "policy_stale"
+    ],
+    "monitored_tables": [],
+    "policy_artifact_required": true,
+    "scoring_weight": 100,
+    "article_reference": "Article 9",
+    "risk_class": "high_risk"
+  },
+  {
+    "control_id": "EUAIA-Art10",
+    "framework": "EU_AI_ACT",
+    "title": "Data and data governance",
+    "family": "Data Governance",
+    "description": "For applicable high-risk systems using model training, review training, validation and test data under Article 10(2)-(4) and amended Article 4a(1). Quality is assessed against intended purpose, including representativeness and, to the best extent possible, freedom from errors and completeness. For systems not using model training, the specified requirements apply to testing data under Article 10(6).",
+    "primary_objective": "Show that data classification, lineage, and quality controls are applied to AI/LLM training and grounding data.",
+    "evidence_sources": [
+      "Data classification register",
+      "Data lineage records",
+      "Bias evaluation reports"
+    ],
+    "relevant_gap_types": [
+      "policy_missing",
+      "missing_log"
+    ],
+    "monitored_tables": [],
+    "policy_artifact_required": true,
+    "scoring_weight": 100,
+    "article_reference": "Article 10",
+    "risk_class": "high_risk"
+  },
+  {
+    "control_id": "EUAIA-Art11",
+    "framework": "EU_AI_ACT",
+    "title": "Technical documentation",
+    "family": "Documentation",
+    "description": "Technical documentation must be drawn up before a high-risk AI system is placed on the market and kept up-to-date, demonstrating compliance with the relevant requirements.",
+    "primary_objective": "Maintain reviewable technical documentation for applicable high-risk AI systems (purpose, design, training data, validation results, oversight measures); review eligibility for simplified documentation under the 2026 amendment.",
+    "evidence_sources": [
+      "Model card",
+      "System design document",
+      "Validation test results"
+    ],
+    "relevant_gap_types": [
+      "missing_technical_doc",
+      "policy_stale"
+    ],
+    "monitored_tables": [],
+    "policy_artifact_required": true,
+    "scoring_weight": 100,
+    "article_reference": "Article 11",
+    "risk_class": "high_risk"
+  },
+  {
+    "control_id": "EUAIA-Art12",
+    "framework": "EU_AI_ACT",
+    "title": "Record-keeping (automatic logging)",
+    "family": "Logging",
+    "description": "High-risk AI systems must technically allow for the automatic recording of events (logs) over the duration of operation.",
+    "primary_objective": "Ensure every high-risk AI deployment has automatic logging enabled, retained, and traceable.",
+    "evidence_sources": [
+      "Diagnostic settings",
+      "Log retention configuration",
+      "Sentinel ingestion proof"
+    ],
+    "relevant_gap_types": [
+      "missing_log",
+      "stale_ingestion",
+      "retention_issue",
+      "health_failure"
+    ],
+    "monitored_tables": [
+      "SigninLogs",
+      "AzureActivity",
+      "SecurityEvent"
+    ],
+    "policy_artifact_required": false,
+    "scoring_weight": 100,
+    "article_reference": "Article 12",
+    "risk_class": "high_risk"
+  },
+  {
+    "control_id": "EUAIA-Art13",
+    "framework": "EU_AI_ACT",
+    "title": "Transparency and provision of information to deployers",
+    "family": "Transparency",
+    "description": "High-risk AI systems must be designed and developed so that deployers can interpret the system's output and use it appropriately, including instructions for use.",
+    "primary_objective": "Provide model cards and instructions-for-use for every high-risk model, so deployers can interpret outputs.",
+    "evidence_sources": [
+      "Model card",
+      "Instructions for use",
+      "Limitations disclosure"
+    ],
+    "relevant_gap_types": [
+      "missing_transparency",
+      "missing_technical_doc"
+    ],
+    "monitored_tables": [],
+    "policy_artifact_required": true,
+    "scoring_weight": 100,
+    "article_reference": "Article 13",
+    "risk_class": "high_risk"
+  },
+  {
+    "control_id": "EUAIA-Art14",
+    "framework": "EU_AI_ACT",
+    "title": "Human oversight",
+    "family": "Human Oversight",
+    "description": "High-risk AI systems must be designed to be effectively overseen by natural persons during their period of use, including the ability to interrupt or override the system.",
+    "primary_objective": "Demonstrate human-in-the-loop or human-on-the-loop controls for every high-risk and agentic deployment.",
+    "evidence_sources": [
+      "Human oversight design document",
+      "Operator runbook",
+      "Override / interrupt evidence"
+    ],
+    "relevant_gap_types": [
+      "missing_human_oversight",
+      "policy_missing"
+    ],
+    "monitored_tables": [],
+    "policy_artifact_required": true,
+    "scoring_weight": 100,
+    "article_reference": "Article 14",
+    "risk_class": "high_risk"
+  },
+  {
+    "control_id": "EUAIA-Art15",
+    "framework": "EU_AI_ACT",
+    "title": "Accuracy, robustness and cybersecurity",
+    "family": "Robustness & Security",
+    "description": "High-risk AI systems must be designed to achieve an appropriate level of accuracy, robustness and cybersecurity, and to perform consistently across their lifecycle.",
+    "primary_objective": "Demonstrate that adversarial robustness (red team) and cybersecurity controls are continuously verified.",
+    "evidence_sources": [
+      "Red team summary (llm-red-team-ci)",
+      "Adversarial test reports",
+      "Security findings register"
+    ],
+    "relevant_gap_types": [
+      "missing_log",
+      "high_risk_no_assessment"
+    ],
+    "monitored_tables": [],
+    "policy_artifact_required": false,
+    "scoring_weight": 100,
+    "article_reference": "Article 15",
+    "risk_class": "high_risk"
+  },
+  {
+    "control_id": "EUAIA-Art50",
+    "framework": "EU_AI_ACT",
+    "title": "Transparency obligations for providers and deployers of certain AI systems",
+    "family": "Transparency",
+    "description": "Review applicable Article 50 duties, including disclosure of AI interaction and synthetic-content marking/disclosure, according to operator role, use case and statutory exceptions. The 2026 amendment adds a specific Article 50(2) transition; it does not defer all transparency obligations.",
+    "primary_objective": "Collect evidence for applicable disclosure and marking duties; record role, system market date, exceptions and the reviewed application date. Current automated checks do not verify these duties.",
+    "evidence_sources": [
+      "User-facing disclosure copy",
+      "Product UI screenshots",
+      "Disclosure policy",
+      "Synthetic-content marking tests where applicable",
+      "Reviewed Article 50 applicability and transition record"
+    ],
+    "relevant_gap_types": [
+      "missing_transparency",
+      "policy_missing"
+    ],
+    "monitored_tables": [],
+    "policy_artifact_required": true,
+    "scoring_weight": 100,
+    "article_reference": "Article 50",
+    "risk_class": "limited_risk"
+  }
+]

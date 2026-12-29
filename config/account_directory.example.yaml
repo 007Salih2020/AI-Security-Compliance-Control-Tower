@@ -1,0 +1,13 @@
+# Copy to account_directory.yaml for local account labels.
+# All IDs below are illustrative. The local file is excluded from Git.
+cloud_groups:
+  - name: Example Azure tenant
+    cloud: azure
+    accounts:
+      - id: "00000000-0000-0000-0000-000000000001"
+        name: Development subscription
+  - name: Example AWS organization
+    cloud: aws
+    accounts:
+      - id: "123456789012"
+        name: Bedrock sandbox

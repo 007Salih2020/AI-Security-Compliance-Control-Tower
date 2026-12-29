@@ -1,0 +1,15 @@
+FROM prowlercloud/prowler:stable
+
+USER root
+
+COPY --chmod=755 docker/prowler-runner.sh /usr/local/bin/prowler-provider-runner
+COPY --chmod=755 docker/prowler-multicloud-runner.sh /usr/local/bin/prowler-multicloud-runner
+
+RUN mkdir -p /output && chown -R prowler:prowler /output
+
+USER prowler
+
+ENV PROWLER_OUTPUT_DIR=/output
+ENV PROWLER_PROVIDERS=azure,aws
+
+ENTRYPOINT ["/bin/sh", "/usr/local/bin/prowler-multicloud-runner"]

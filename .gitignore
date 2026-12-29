@@ -1,0 +1,60 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+.secrets/
+secrets/
+.aws/
+.azure/
+*.pem
+*.key
+config/account_directory.yaml
+
+# Python and tools
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+ENV/
+dist/
+build/
+*.egg-info/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+
+# Runtime state and downloaded evidence (reference inputs remain tracked)
+data/store.json
+data/github-artifacts/
+data/azure-devops-artifacts/
+data/prowler-output/
+reports/
+*.log
+logs/
+
+# Editor, local agent, and operating-system files
+.vscode/
+.idea/
+.agents/
+.codex/
+.streamlit/
+.docker/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+~$*
+
+# Local prompts
+initial_prompt.md
+initital_prompt.md
+initial prompt.md

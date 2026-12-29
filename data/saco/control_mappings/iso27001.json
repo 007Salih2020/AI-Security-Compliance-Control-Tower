@@ -1,0 +1,51 @@
+[
+  {
+    "control_id": "ISO27001-A.12.4",
+    "framework": "ISO27001",
+    "title": "Event Logging",
+    "family": "Logging",
+    "description": "Security-relevant events must be logged, preserved, and available for review and investigation.",
+    "primary_objective": "Provide complete, fresh, and retained evidence for security monitoring and audit.",
+    "evidence_sources": [
+      "Sentinel tables",
+      "Connector health",
+      "Retention configuration"
+    ],
+    "relevant_gap_types": [
+      "missing_log",
+      "stale_ingestion",
+      "health_failure",
+      "retention_issue"
+    ],
+    "monitored_tables": [
+      "SigninLogs",
+      "SecurityEvent",
+      "CommonSecurityLog",
+      "AzureActivity",
+      "SecurityAlert",
+      "SecurityIncident"
+    ],
+    "policy_artifact_required": false,
+    "scoring_weight": 100
+  },
+  {
+    "control_id": "ISO27001-A.5.1",
+    "framework": "ISO27001",
+    "title": "Policies for AI and Information Security Governance",
+    "family": "Governance",
+    "description": "The organization should maintain an approved policy governing secure and accountable use of AI capabilities within the compliance platform.",
+    "primary_objective": "Demonstrate an approved, reviewed, and actionable policy governing AI-enabled compliance operations.",
+    "evidence_sources": [
+      "AI policy artifact",
+      "Policy approval record",
+      "Policy review cadence"
+    ],
+    "relevant_gap_types": [
+      "policy_missing",
+      "policy_stale"
+    ],
+    "monitored_tables": [],
+    "policy_artifact_required": true,
+    "scoring_weight": 100
+  }
+]

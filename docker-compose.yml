@@ -29,10 +29,54 @@ services:
       - live-security
     env_file:
       - .env
+    environment:
+      # The host .env uses data/prowler-output for the Control Tower process.
+      # Inside this one-shot container the mounted destination is /output.
+      PROWLER_OUTPUT_DIR: /output
+      PROWLER_PROVIDER: azure
+      PROWLER_OUTPUT_FILENAME_PREFIX: controllens-azure-security
     entrypoint:
       - /bin/sh
       - /workspace/docker/prowler-runner.sh
     volumes:
       - ./docker/prowler-runner.sh:/workspace/docker/prowler-runner.sh:ro
       - ./data/prowler-output:/output
+    restart: "no"
+
+  prowler-aws-runner:
+    image: prowlercloud/prowler:stable
+    profiles:
+      - live-security
+    env_file:
+      - .env
+    environment:
+      PROWLER_OUTPUT_DIR: /output
+      PROWLER_PROVIDER: aws
+      PROWLER_OUTPUT_FILENAME_PREFIX: controllens-aws-security
+    entrypoint:
+      - /bin/sh
+      - /workspace/docker/prowler-runner.sh
+    volumes:
+      - ./docker/prowler-runner.sh:/workspace/docker/prowler-runner.sh:ro
+      - ./data/prowler-output:/output
+    restart: "no"
+
+  # Trial deployment shape for Azure Container Apps Jobs: one image executes
+  # the configured providers sequentially and writes provider-specific reports
+  # to the same persistent output mount. Keep the individual runners above as
+  # an isolation fallback for production.
+  prowler-multicloud-runner:
+    build:
+      context: .
+      dockerfile: Dockerfile.prowler-multicloud
+    profiles:
+      - live-security
+    env_file:
+      - .env
+    environment:
+      PROWLER_OUTPUT_DIR: /output
+      PROWLER_PROVIDERS: "${PROWLER_PROVIDERS:-azure,aws}"
+    volumes:
+      - ./data/prowler-output:/output
+      - ./.secrets/gcp:/credentials:ro
     restart: "no"

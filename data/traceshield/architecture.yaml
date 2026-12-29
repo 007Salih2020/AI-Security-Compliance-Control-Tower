@@ -1,0 +1,76 @@
+# Architecture metadata for traceshield-ai threat modelling
+# This file describes the system architecture to enrich threat analysis
+
+project_name: "MyApp — Sample Web Application"
+description: >
+  A Python Flask web application providing REST APIs for user management,
+  file processing, and data analytics. Deployed on Azure App Service with
+  PostgreSQL backend and Redis cache. Handles user PII and processes
+  uploaded documents.
+
+tech_stack:
+  - "Python 3.11"
+  - "Flask 2.0"
+  - "SQLAlchemy / PostgreSQL"
+  - "Redis (session store + task queue)"
+  - "Celery (async tasks)"
+  - "Azure App Service"
+  - "Azure Blob Storage"
+  - "Azure Key Vault"
+
+deployment_environment: "cloud"
+internet_facing: true
+handles_pii: true
+handles_financial_data: false
+
+trust_boundaries:
+  - "Internet → Azure Front Door (WAF)"
+  - "Azure Front Door → App Service (internal)"
+  - "App Service → PostgreSQL (VNet peering)"
+  - "App Service → Redis (VNet peering)"
+  - "App Service → Azure Blob Storage (managed identity)"
+  - "App Service → Azure Key Vault (managed identity)"
+
+data_flows:
+  - from: "User Browser"
+    to: "Flask API"
+    protocol: "HTTPS"
+    data: "User credentials, PII, file uploads"
+    authenticated: true
+
+  - from: "Flask API"
+    to: "PostgreSQL"
+    protocol: "TLS"
+    data: "User records, application data"
+    authenticated: true
+
+  - from: "Flask API"
+    to: "Redis"
+    protocol: "TLS"
+    data: "Session tokens, task queues"
+    authenticated: true
+
+  - from: "Celery Worker"
+    to: "Azure Blob Storage"
+    protocol: "HTTPS"
+    data: "Processed files"
+    authenticated: true
+
+  - from: "Flask API"
+    to: "External OAuth Provider"
+    protocol: "HTTPS"
+    data: "OAuth tokens"
+    authenticated: true
+
+external_dependencies:
+  - "Azure Active Directory (OAuth)"
+  - "SendGrid (email notifications)"
+  - "Stripe (payment processing — future)"
+  - "OSV.dev (vulnerability data)"
+
+security_controls:
+  - "Azure Front Door WAF"
+  - "Azure Key Vault for secrets"
+  - "Managed Identity for service-to-service auth"
+  - "TLS 1.2+ enforced"
+  - "Azure Monitor for logging"

@@ -1,12 +1,27 @@
-name: Security Compliance Demo
+name: Security Compliance CI
 
 on:
   push:
   pull_request:
+  workflow_dispatch:
+    inputs:
+      live_azure_sync:
+        description: Run an optional Azure security sync using repository secrets
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
 
 jobs:
   validate:
     runs-on: ubuntu-latest
+    env:
+      DEMO_MODE: "true"
+      ENABLE_AZURE_DISCOVERY: "false"
+      ENABLE_BEDROCK_DISCOVERY: "false"
+      ENABLE_LOCAL_PROWLER_EXECUTION: "false"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -15,17 +30,19 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.txt
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          python -m pip install -r requirements.txt
 
       - name: Run tests
-        run: pytest
+        run: python -m pytest -q
 
-      - name: Placeholder security scan
-        run: echo "Placeholder SAST scan completed."
+      - name: Validate bundled ATLAS catalog
+        run: python -m risk.atlas_catalog
 
       - name: Local model discovery
         run: python cli.py discover-models --source local
@@ -51,18 +68,45 @@ jobs:
           name: security-sbom
           path: samples/sbom_findings.json
 
-      - name: Optional live Azure security sync
-        if: ${{ secrets.AZURE_TENANT_ID != '' && secrets.AZURE_CLIENT_ID != '' && secrets.AZURE_CLIENT_SECRET != '' && secrets.AZURE_SUBSCRIPTION_ID != '' }}
-        env:
-          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
-          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
-          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
-          AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-          AZURE_AUTH_MODE: env
-        run: python cli.py sync-security --no-include-github-artifacts --no-include-prowler --no-generate-evidence
-
-      - name: Upload reports
+      - name: Upload demo reports
         uses: actions/upload-artifact@v4
         with:
           name: controllens-reports
           path: reports/
+          if-no-files-found: error
+
+  live-azure-sync:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.live_azure_sync }}
+    needs: validate
+    runs-on: ubuntu-latest
+    env:
+      AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+      AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+      AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      AZURE_AUTH_MODE: env
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Check Azure configuration
+        run: |
+          for setting in AZURE_TENANT_ID AZURE_CLIENT_ID AZURE_CLIENT_SECRET AZURE_SUBSCRIPTION_ID; do
+            if [ -z "${!setting}" ]; then
+              echo "Missing repository secret: ${setting}" >&2
+              exit 1
+            fi
+          done
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Sync Azure security findings
+        run: python cli.py sync-security --no-include-github-artifacts --no-include-prowler --no-generate-evidence

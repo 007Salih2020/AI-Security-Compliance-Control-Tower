@@ -33,15 +33,118 @@ def parse_prowler_file(file_path: str | Path) -> List[NormalizedFinding]:
     if path.suffix.lower() == ".csv":
         return _parse_prowler_csv(path)
 
-    with path.open("r", encoding="utf-8") as handle:
-        payload = json.load(handle)
-    return _parse_prowler_json_payload(payload)
+    # Prowler appends a new top-level JSON array when the same output filename
+    # is reused.  That produces valid JSON documents back-to-back (``][``),
+    # which ``json.load`` rejects with ``Extra data``.  Decode every document
+    # so repeated/scheduled scans remain ingestible; the sync layer de-duplicates
+    # findings by their stable finding ID.
+    payloads = _load_json_documents(path)
+    findings: List[NormalizedFinding] = []
+    for payload in payloads:
+        findings.extend(_parse_prowler_json_payload(payload))
+    return findings
+
+
+def _load_json_documents(path: Path) -> List[Any]:
+    content = path.read_text(encoding="utf-8")
+    decoder = json.JSONDecoder()
+    payloads: List[Any] = []
+    position = 0
+    while position < len(content):
+        while position < len(content) and content[position].isspace():
+            position += 1
+        if position >= len(content):
+            break
+        try:
+            payload, position = decoder.raw_decode(content, position)
+        except json.JSONDecodeError:
+            # Some Prowler releases append another run without writing its
+            # opening ``[``.  The result is ``][{...},{...}]``: each object is
+            # valid, but the complete file is not.  Treat the leftover array
+            # separators as framing and continue decoding its objects.
+            if content[position] in ",]":
+                position += 1
+                continue
+            raise
+        payloads.append(payload)
+    return payloads
+
+
+def parse_prowler_api_payload(payload: Dict[str, Any]) -> List[NormalizedFinding]:
+    """Normalize the JSON:API response returned by Prowler App/Cloud.
+
+    The API represents resources as relationships and may place their details
+    in the top-level ``included`` array.  Keeping this translation in the
+    existing adapter ensures API and CLI findings have the same internal
+    schema and can share the dashboard, risk, compliance, and evidence flows.
+    """
+    data = payload.get("data")
+    if not isinstance(data, list):
+        raise ValueError("Unsupported Prowler API payload. Expected a JSON:API data list.")
+
+    included = payload.get("included") if isinstance(payload.get("included"), list) else []
+    resources = {
+        str(item.get("id")): item.get("attributes", {})
+        for item in included
+        if isinstance(item, dict)
+        and item.get("type") == "resources"
+        and isinstance(item.get("attributes"), dict)
+    }
+
+    findings: List[NormalizedFinding] = []
+    for item in data:
+        if not isinstance(item, dict) or item.get("type") != "findings":
+            continue
+        attributes = item.get("attributes")
+        if not isinstance(attributes, dict) or not _is_failing_status(attributes.get("status")):
+            continue
+
+        metadata = attributes.get("check_metadata")
+        if not isinstance(metadata, dict):
+            metadata = {}
+        relationships = item.get("relationships")
+        if not isinstance(relationships, dict):
+            relationships = {}
+        resource_links = relationships.get("resources", {})
+        resource_data = resource_links.get("data", []) if isinstance(resource_links, dict) else []
+        if not isinstance(resource_data, list):
+            resource_data = []
+        first_link = resource_data[0] if resource_data and isinstance(resource_data[0], dict) else {}
+        resource = resources.get(str(first_link.get("id")), {})
+
+        remediation = metadata.get("remediation")
+        if isinstance(remediation, dict):
+            remediation = remediation.get("recommendation") or remediation.get("text") or remediation.get("desc")
+        compliance = metadata.get("compliance") or metadata.get("compliances") or {}
+        flat_record = {
+            "status": attributes.get("status"),
+            "check_id": attributes.get("check_id") or attributes.get("uid") or item.get("id"),
+            "check_title": metadata.get("check_title") or metadata.get("title") or attributes.get("check_id"),
+            "status_extended": attributes.get("status_extended") or metadata.get("description"),
+            "severity": attributes.get("severity"),
+            "resource_id": resource.get("uid") or resource.get("resource_uid") or first_link.get("id"),
+            "resource_name": resource.get("name") or resource.get("resource_name") or first_link.get("id"),
+            "resource_type": resource.get("type") or resource.get("resource_type"),
+            "provider": resource.get("provider") or resource.get("cloud_provider") or "Prowler App",
+            "remediation": remediation,
+            "timestamp": attributes.get("updated_at") or attributes.get("inserted_at"),
+            "compliance": compliance,
+            "categories": attributes.get("categories"),
+        }
+        findings.append(_normalize_flat_prowler_record(flat_record))
+    return findings
 
 
 def _parse_prowler_csv(path: Path) -> List[NormalizedFinding]:
     findings: List[NormalizedFinding] = []
     with path.open("r", encoding="utf-8", newline="") as handle:
-        reader = csv.DictReader(handle)
+        sample = handle.read(8192)
+        handle.seek(0)
+        try:
+            dialect = csv.Sniffer().sniff(sample, delimiters=",;\t")
+        except csv.Error:
+            dialect = csv.excel
+        reader = csv.DictReader(handle, dialect=dialect)
         for row in reader:
             record = _lowercase_keys(row)
             if not _is_failing_status(record.get("status")):
@@ -56,6 +159,13 @@ def _parse_prowler_json_payload(payload: Any) -> List[NormalizedFinding]:
             candidate = payload.get(key)
             if isinstance(candidate, list):
                 return _parse_prowler_json_payload(candidate)
+        normalized = _normalize_native_record(payload)
+        if normalized is not None:
+            return [normalized]
+        if _looks_like_ocsf_record(payload) or "status" in payload:
+            # A valid native record can normalize to ``None`` when it is a
+            # passing check; Prowler dashboards intentionally ingest failures.
+            return []
         raise ValueError("Unsupported Prowler JSON payload. Expected a list of findings or a wrapper object.")
 
     if not isinstance(payload, list):
@@ -79,7 +189,9 @@ def _parse_prowler_json_payload(payload: Any) -> List[NormalizedFinding]:
 
 def _normalize_native_record(record: Dict[str, Any]) -> NormalizedFinding | None:
     if _looks_like_ocsf_record(record):
-        if not _is_failing_status(record.get("status")):
+        # OCSF uses lifecycle status values such as ``New`` in ``status`` and
+        # keeps the actual Prowler check result (FAIL/PASS) in ``status_code``.
+        if not _is_failing_status(record.get("status_code") or record.get("status")):
             return None
         return _normalize_ocsf_record(record)
 
@@ -312,6 +424,10 @@ def _normalize_provider(value: str) -> str:
         return "Azure"
     if normalized == "microsoft":
         return "Azure"
+    if normalized in {"aws", "amazon web services"}:
+        return "AWS"
+    if normalized in {"gcp", "google cloud", "google cloud platform"}:
+        return "Google Cloud"
     return value.strip() or "Azure"
 
 

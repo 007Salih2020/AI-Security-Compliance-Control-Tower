@@ -1,9 +1,7 @@
 from __future__ import annotations
 
-import json
 import subprocess
 import sys
-from pathlib import Path
 
 import typer
 from rich.console import Console
@@ -11,6 +9,7 @@ from rich.table import Table
 
 from ai.executive_summary import build_demo_summary, save_executive_summary
 from app.config import get_settings
+from app.database import get_db
 from app.services import (
     analyze_finding,
     discover_and_register_models,
@@ -25,16 +24,18 @@ from app.services import (
     list_models,
     policy_check,
     refresh_live_security_findings,
+    register_bedrock_model_from_env,
     reset_state,
     rescore_registered_models,
     run_demo,
     update_model_owner,
 )
 from models_inventory.azure_discovery import AzureDiscoveryError
-from models_inventory.registry import export_models
+from models_inventory.bedrock_discovery import BedrockDiscoveryError
+from models_inventory.registry import discover_models_with_metadata, export_models
 from scanners.azure_security_sync import AzureSecuritySyncError
 
-app = typer.Typer(help="ControlLens AI command-line interface.")
+app = typer.Typer(help="AI Control Tower command-line interface.")
 models_app = typer.Typer(help="AI/LLM model inventory commands.")
 model_owner_app = typer.Typer(help="Ownership enrichment commands.")
 app.add_typer(models_app, name="models")
@@ -83,13 +84,47 @@ def evidence(finding_id: str = typer.Option(..., "--finding-id")) -> None:
 
 
 @app.command("discover-models")
-def discover_models(source: str = typer.Option("local", "--source")) -> None:
+def discover_models(source: str = typer.Option("auto", "--source")) -> None:
     try:
-        models = discover_and_register_models(source=source)
-    except AzureDiscoveryError as exc:
-        console.print(f"[red]Azure discovery failed: {exc}[/red]")
+        snapshot = discover_models_with_metadata(source=source)
+    except (AzureDiscoveryError, ValueError) as exc:
+        console.print(f"[red]Model discovery failed: {exc}[/red]")
         raise typer.Exit(code=1) from exc
-    console.print(f"[green]Discovered and registered {len(models)} models using source={source}.[/green]")
+    replace_existing = source.strip().lower() in {"auto", "azure", "environment", "workspace"}
+    db = get_db()
+    models = db.replace_models(snapshot.models) if replace_existing else db.save_models(snapshot.models)
+    console.print(f"[green]Discovered and registered {len(models)} models using source={source} ({snapshot.mode}).[/green]")
+    console.print(snapshot.message)
+
+
+@app.command("register-bedrock-model")
+def register_bedrock_model(
+    application_name: str = typer.Option("Bedrock Model", "--application-name"),
+    environment: str = typer.Option("production", "--environment"),
+    business_unit: str = typer.Option("unknown", "--business-unit"),
+    use_case: str = typer.Option("unknown", "--use-case"),
+    owner: str = typer.Option("unknown", "--owner"),
+) -> None:
+    """Register the Bedrock model declared in .env into the AI/LLM inventory.
+
+    Reads BEDROCK_MODEL_ID and AWS_BEARER_TOKEN_BEDROCK only. Does not touch
+    or mix with Azure OpenAI configuration.
+    """
+    try:
+        record = register_bedrock_model_from_env(
+            application_name=application_name,
+            environment=environment,
+            business_unit=business_unit,
+            use_case=use_case,
+            owner=owner,
+        )
+    except BedrockDiscoveryError as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(code=1) from exc
+    console.print(
+        f"[green]Registered Bedrock model {record.model_name} as {record.model_inventory_id} "
+        f"on platform {record.platform}.[/green]"
+    )
 
 
 @app.command("sync-security")
@@ -183,9 +218,28 @@ def model_owner_set(
 
 
 @app.command("policy-check")
-def policy_check_command(action: str = typer.Option(..., "--action")) -> None:
-    decision = policy_check(action=action)
-    console.print(f"[green]{decision.action} => {decision.decision} ({decision.reason})[/green]")
+def policy_check_command(
+    action: str = typer.Option(..., "--action"),
+    customer: str = typer.Option(None, "--customer", help="Optional customer policy override (file in governance/customers/<customer>.yaml)."),
+    context_json: str = typer.Option(None, "--context", help="Optional JSON object passed as the runtime context."),
+) -> None:
+    import json
+    context: dict = {}
+    if context_json:
+        try:
+            parsed = json.loads(context_json)
+            if not isinstance(parsed, dict):
+                raise ValueError("--context must be a JSON object")
+            context = parsed
+        except (ValueError, json.JSONDecodeError) as exc:
+            console.print(f"[red]Invalid --context JSON: {exc}[/red]")
+            raise typer.Exit(code=1) from exc
+    decision = policy_check(action=action, context=context, customer_id=customer)
+    stack = " + ".join(decision.policy_stack) if decision.policy_stack else "baseline"
+    console.print(
+        f"[green]{decision.action} => {decision.decision} ({decision.matched_rule}) "
+        f"under {stack}: {decision.reason}[/green]"
+    )
 
 
 @app.command("executive-summary")
@@ -238,7 +292,7 @@ def dashboard(
 
 
 def _print_demo_summary(summary) -> None:
-    console.print("[bold cyan]ControlLens AI Demo Complete[/bold cyan]\n")
+    console.print("[bold cyan]AI Control Tower Demo Complete[/bold cyan]\n")
     console.print(f"Security findings ingested: {summary.findings_ingested}")
     console.print(f"AI/LLM models discovered: {summary.models_discovered}")
     console.print(f"Models missing owners: {summary.models_missing_owners}")

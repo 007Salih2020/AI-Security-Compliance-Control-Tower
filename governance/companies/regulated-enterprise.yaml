@@ -1,0 +1,45 @@
+policy_name: Regulated Enterprise — Company AI Policy
+version: v1
+extends: baseline
+description: |
+  Shared company policy for business units serving regulated industries.
+  This layer is stricter than the baseline and is intended to sit between
+  the corporate baseline and customer-specific overrides.
+rules:
+  - rule_id: COMP-101
+    actions:
+      - call_external_tool
+      - send_email
+      - post_to_slack
+      - invoke_webhook
+    decision: deny
+    when:
+      data_classification:
+        - confidential
+        - regulated
+    reason: Regulated Enterprise blocks outbound actions that touch confidential or regulated data.
+
+  - rule_id: COMP-102
+    actions:
+      - use_model
+    decision: deny
+    when:
+      environment:
+        - production
+      model_provider:
+        - public_openai
+        - public_anthropic
+        - open_source_hub
+    reason: Production agents must use approved private or tenanted model providers only.
+
+  - rule_id: COMP-103
+    actions:
+      - publish_endpoint
+      - deploy_agent
+    decision: deny
+    when:
+      data_classification:
+        - confidential
+        - regulated
+      internet_accessible: true
+    reason: Customer-facing AI endpoints with sensitive data must stay behind private access patterns.

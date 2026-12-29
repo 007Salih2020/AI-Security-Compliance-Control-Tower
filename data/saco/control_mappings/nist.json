@@ -1,0 +1,49 @@
+[
+  {
+    "control_id": "NIST-AU-2",
+    "framework": "NIST",
+    "title": "Event Logging",
+    "family": "Audit and Accountability",
+    "description": "The system should determine and record the events needed for audit and investigation.",
+    "primary_objective": "Confirm the availability of core audit events in Sentinel.",
+    "evidence_sources": [
+      "Sentinel telemetry",
+      "Retention configuration"
+    ],
+    "relevant_gap_types": [
+      "missing_log",
+      "stale_ingestion",
+      "retention_issue"
+    ],
+    "monitored_tables": [
+      "SigninLogs",
+      "SecurityEvent",
+      "AzureActivity"
+    ],
+    "policy_artifact_required": false,
+    "scoring_weight": 100
+  },
+  {
+    "control_id": "NIST-AU-6",
+    "framework": "NIST",
+    "title": "Audit Review, Analysis, and Reporting",
+    "family": "Audit and Accountability",
+    "description": "Collected audit records should be reviewed, analyzed, and escalated when issues affect monitoring performance.",
+    "primary_objective": "Ensure monitoring pipelines and review workflows remain reliable.",
+    "evidence_sources": [
+      "Connector health",
+      "SecurityAlert",
+      "SecurityIncident"
+    ],
+    "relevant_gap_types": [
+      "health_failure",
+      "no_incidents"
+    ],
+    "monitored_tables": [
+      "SecurityAlert",
+      "SecurityIncident"
+    ],
+    "policy_artifact_required": false,
+    "scoring_weight": 100
+  }
+]

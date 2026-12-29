@@ -1,0 +1,29 @@
+policy_name: Acme Sandbox — AI Governance Override
+version: v1
+company_id: innovation-labs
+extends: company
+description: |
+  Acme is a sandbox tenant inside Innovation Labs. The customer inherits the
+  Innovation Labs company policy and allows one extra webhook workflow for
+  approved destinations.
+rules:
+  - rule_id: ACME-001
+    actions:
+      - call_external_tool
+      - send_email
+    decision: allow
+    when:
+      environment:
+        - development
+        - sandbox
+    reason: Sandbox tenant allows external tool calls in non-production.
+
+  - rule_id: ACME-002
+    actions:
+      - invoke_webhook
+    decision: allow
+    when:
+      environment:
+        - sandbox
+      approved_destination: true
+    reason: Acme allows approved sandbox webhooks for partner testing.

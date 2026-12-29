@@ -12,7 +12,7 @@ from app.routes.models_inventory import router as models_router
 from app.routes.policies import router as policies_router
 from app.routes.sync import router as sync_router
 
-app = FastAPI(title="ControlLens AI", version=__version__)
+app = FastAPI(title="AI Control Tower", version=__version__)
 
 app.include_router(findings_router)
 app.include_router(analysis_router)
@@ -21,6 +21,17 @@ app.include_router(evidence_router)
 app.include_router(models_router)
 app.include_router(policies_router)
 app.include_router(sync_router)
+
+
+@app.get("/")
+def root():
+    return {
+        "name": app.title,
+        "version": app.version,
+        "status": "ok",
+        "health": "/health",
+        "docs": "/docs",
+    }
 
 
 @app.get("/health")

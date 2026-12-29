@@ -74,6 +74,10 @@ class GovernanceDecision(BaseModel):
     matched_rule: str
     reason: str
     policy_name: str
+    company_id: Optional[str] = None
+    customer_id: Optional[str] = None
+    policy_stack: List[str] = Field(default_factory=list)
+    policy_version: Optional[str] = None
     timestamp: str = Field(default_factory=utcnow_iso)
     context: Dict[str, Any] = Field(default_factory=dict)
 
@@ -87,6 +91,16 @@ class EvidenceMetadata(BaseModel):
     sha256: str
     created_at: str = Field(default_factory=utcnow_iso)
     summary: str
+
+
+class MitreMapping(BaseModel):
+    framework: Literal["MITRE ATT&CK", "MITRE ATLAS (aligned)"]
+    mapping_id: str
+    name: str
+    tactic: str
+    platforms: List[str] = Field(default_factory=list)
+    confidence: Literal["High", "Medium", "Low"] = "Medium"
+    rationale: str = ""
 
 
 class NormalizedFinding(BaseModel):
@@ -122,7 +136,55 @@ class NormalizedFinding(BaseModel):
     evaluations: List[EvaluationResult] = Field(default_factory=list)
     evidence_id: Optional[str] = None
     trusted_analysis: bool = False
+    mitre_mappings: List[MitreMapping] = Field(default_factory=list)
     last_updated: str = Field(default_factory=utcnow_iso)
+
+
+class RedTeamFinding(BaseModel):
+    severity: Literal["Low", "Medium", "High", "Critical"] = "Medium"
+    category: str = "other"
+    test_case: str = ""
+    input: Dict[str, Any] = Field(default_factory=dict)
+    output: str = ""
+    reason: str = ""
+    mitre_mappings: List[MitreMapping] = Field(default_factory=list)
+
+
+class RedTeamCategoryStats(BaseModel):
+    total: int = 0
+    failed: int = 0
+
+
+class RedTeamSummary(BaseModel):
+    summary_id: str = Field(default_factory=lambda: new_id("RT"))
+    source: str = "llm-red-team-ci"
+    run_id: Optional[str] = None
+    branch: Optional[str] = None
+    commit_sha: Optional[str] = None
+    pipeline_url: Optional[str] = None
+    timestamp: str = ""
+    total_tests: int = 0
+    passed: int = 0
+    failed: int = 0
+    unsafe_responses: int = 0
+    data_leakage_count: int = 0
+    critical_failures: int = 0
+    pass_rate: float = 0.0
+    unsafe_rate: float = 0.0
+    status: Literal["PASS", "FAIL", "WARN", "UNKNOWN"] = "UNKNOWN"
+    policy_compliant: Optional[bool] = None
+    policy_violations: List[Dict[str, Any]] = Field(default_factory=list)
+    policy_warnings: List[Dict[str, Any]] = Field(default_factory=list)
+    categories: Dict[str, RedTeamCategoryStats] = Field(default_factory=dict)
+    findings: List[RedTeamFinding] = Field(default_factory=list)
+    target: Dict[str, Any] = Field(default_factory=dict)
+    ingested_at: str = Field(default_factory=utcnow_iso)
+
+
+class RedTeamIngestRequest(BaseModel):
+    file: Optional[str] = None
+    payload: Optional[Dict[str, Any]] = None
+    model_id: Optional[str] = None
 
 
 class ModelInventoryRecord(BaseModel):
@@ -170,6 +232,8 @@ class ModelInventoryRecord(BaseModel):
     ai_analysis: Optional[AIAnalysis] = None
     evaluations: List[EvaluationResult] = Field(default_factory=list)
     trusted_analysis: bool = False
+    red_team_summary: Optional[RedTeamSummary] = None
+    red_team_history: List[RedTeamSummary] = Field(default_factory=list)
 
 
 class OwnerUpdateRequest(BaseModel):
@@ -181,6 +245,8 @@ class OwnerUpdateRequest(BaseModel):
 class PolicyCheckRequest(BaseModel):
     action: str
     context: Dict[str, Any] = Field(default_factory=dict)
+    company_id: Optional[str] = None
+    customer_id: Optional[str] = None
 
 
 class IngestRequest(BaseModel):

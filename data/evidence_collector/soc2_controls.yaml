@@ -1,0 +1,100 @@
+controls:
+  - id: CC6.1
+    category: Logical and Physical Access Controls
+    description: >
+      The entity implements logical access security software, infrastructure,
+      and architectures over protected information assets to protect them from
+      security events to meet the entity's objectives.
+    points_of_focus:
+      - Identifies and authenticates users
+      - Restricts access to authorized users
+      - Manages access credentials
+      - Uses encryption to protect data in transit and at rest
+
+  - id: CC6.2
+    category: Logical and Physical Access Controls
+    description: >
+      Prior to issuing system credentials and granting system access, the entity
+      registers and authorizes new internal and external users whose access is
+      administered by the entity.
+    points_of_focus:
+      - Controls access credentials for new users
+      - Removes access credentials for terminated users
+      - Reviews access credentials periodically
+
+  - id: CC6.3
+    category: Logical and Physical Access Controls
+    description: >
+      The entity authorizes, modifies, or removes access to data, software,
+      functions, and other protected information assets based on approved and
+      documented access requests and the results of access reviews.
+    points_of_focus:
+      - Creates or modifies access to meet changing user needs
+      - Removes access when no longer required
+      - Uses role-based access controls
+
+  - id: CC6.8
+    category: Logical and Physical Access Controls
+    description: >
+      The entity implements controls to prevent or detect and act upon the
+      introduction of unauthorized or malicious software.
+    points_of_focus:
+      - Restricts installation of unauthorized software
+      - Detects unauthorized changes to software
+      - Uses antivirus and anti-malware tools
+
+  - id: CC7.1
+    category: System Operations
+    description: >
+      To meet its objectives, the entity uses detection and monitoring procedures
+      to identify changes to configurations or the environment that result in
+      noncompliance with established security policies.
+    points_of_focus:
+      - Uses defined configuration standards
+      - Monitors infrastructure and software
+      - Implements change-detection mechanisms
+
+  - id: CC7.2
+    category: System Operations
+    description: >
+      The entity monitors system components and the operation of those components
+      for anomalies that are indicative of malicious acts, natural disasters, and
+      errors affecting the entity's ability to meet its objectives.
+    points_of_focus:
+      - Implements detection policies
+      - Monitors for anomalous activity
+      - Analyzes anomalies to identify threats
+
+  - id: CC7.3
+    category: System Operations
+    description: >
+      The entity evaluates security events to determine whether they could or
+      have resulted in a failure of the entity to meet its objectives and, if so,
+      takes actions to prevent or address such failures.
+    points_of_focus:
+      - Responds to identified anomalies
+      - Communicates and reviews detected security events
+      - Develops and implements procedures for security incident response
+
+  - id: CC8.1
+    category: Change Management
+    description: >
+      The entity authorizes, designs, develops or acquires, configures,
+      documents, tests, approves, and implements changes to infrastructure,
+      data, software, and procedures to meet its change management objectives.
+    points_of_focus:
+      - Manages changes throughout the SDLC
+      - Authorizes changes prior to implementation
+      - Designs and develops changes
+      - Tests system changes
+      - Approves system changes
+
+  - id: CC9.2
+    category: Risk Mitigation
+    description: >
+      The entity assesses and manages risks associated with vendors and business
+      partners.
+    points_of_focus:
+      - Identifies, assesses, and manages vendor risks
+      - Assesses vendor compliance with security requirements
+      - Monitors vendor performance

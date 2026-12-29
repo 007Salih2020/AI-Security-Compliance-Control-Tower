@@ -1,27 +1,142 @@
 policy_name: ControlLens AI Governance Baseline
+version: v2
+description: |
+  Baseline governance policy enforced before any AI agent action runs.
+  Company overlays live in governance/companies/<company-id>.yaml and
+  customer overrides live in governance/customers/<customer-id>.yaml.
 default_decision: require_approval
+
 rules:
+  # -----------------------------------------------------------------------
+  # Hard denies — actions that should never run regardless of who asks.
+  # -----------------------------------------------------------------------
   - rule_id: GOV-001
-    actions: ["delete_resource", "drop_table", "disable_logging"]
+    actions:
+      - delete_resource
+      - drop_table
+      - disable_logging
+      - rotate_key
+      - purge_audit_log
     decision: deny
     reason: Destructive actions and actions that weaken observability are blocked by default.
-  - rule_id: GOV-002
-    actions: ["apply_remediation"]
-    decision: require_approval
-    reason: Remediation execution requires human approval before changes are applied.
-  - rule_id: GOV-003
-    actions: ["approve_model"]
-    decision: require_approval
-    reason: Production AI model approvals must be reviewed by a human governance owner.
+
   - rule_id: GOV-004
-    actions: ["export_sensitive_data"]
+    actions:
+      - export_sensitive_data
+      - export_pii
+      - export_phi
+      - share_secret
     decision: deny
     reason: Exporting sensitive data outside approved boundaries is not permitted.
-  - rule_id: GOV-005
-    actions: ["read_resource", "generate_remediation", "query_database", "register_model", "update_model_owner"]
-    decision: allow
-    reason: Read-only analysis and registry maintenance are allowed with logging.
+
+  - rule_id: GOV-007
+    actions:
+      - disable_content_filter
+      - disable_safety_filter
+      - bypass_red_team
+    decision: deny
+    reason: Disabling AI safety controls is forbidden by company policy.
+
+  # -----------------------------------------------------------------------
+  # Require human approval — must wait for a named owner.
+  # -----------------------------------------------------------------------
+  - rule_id: GOV-002
+    actions:
+      - apply_remediation
+      - execute_change
+      - merge_to_main
+    decision: require_approval
+    reason: Changes require human approval before they are applied.
+
+  - rule_id: GOV-003
+    actions:
+      - approve_model
+      - promote_to_production
+      - publish_endpoint
+    decision: require_approval
+    reason: Production AI model approvals must be reviewed by a human governance owner.
+
   - rule_id: GOV-006
-    actions: ["call_external_tool", "send_email"]
+    actions:
+      - call_external_tool
+      - send_email
+      - post_to_slack
+      - open_jira_ticket
+      - invoke_webhook
     decision: require_approval
     reason: External actions require explicit review because they can expand blast radius.
+
+  - rule_id: GOV-008
+    actions:
+      - fine_tune_model
+      - upload_training_data
+      - register_dataset
+    decision: require_approval
+    reason: Training-data and fine-tuning actions need data classification review.
+
+  - rule_id: GOV-009
+    actions:
+      - query_database
+      - export_report
+      - generate_dataset_extract
+    decision: require_approval
+    when:
+      data_classification:
+        - confidential
+        - regulated
+    reason: Access to confidential or regulated datasets needs a named data owner approval.
+
+  - rule_id: GOV-010
+    actions:
+      - use_model
+      - deploy_agent
+    decision: require_approval
+    when:
+      environment:
+        - production
+      model_provider:
+        - public_openai
+        - public_anthropic
+        - open_source_hub
+    reason: Production use of public or externally hosted models requires architecture and risk review.
+
+  - rule_id: GOV-011
+    actions:
+      - publish_endpoint
+      - deploy_agent
+    decision: deny
+    when:
+      data_classification:
+        - regulated
+      internet_accessible: true
+    reason: Internet-exposed regulated AI workloads are blocked until a private ingress pattern is used.
+
+  - rule_id: GOV-012
+    actions:
+      - fine_tune_model
+      - upload_training_data
+      - register_dataset
+    decision: deny
+    when:
+      environment:
+        - development
+        - sandbox
+      data_classification:
+        - regulated
+    reason: Regulated data cannot be used in experimentation environments.
+
+  # -----------------------------------------------------------------------
+  # Allow with logging — read-only and registry maintenance.
+  # -----------------------------------------------------------------------
+  - rule_id: GOV-005
+    actions:
+      - read_resource
+      - list_models
+      - generate_remediation
+      - query_database
+      - register_model
+      - update_model_owner
+      - tag_resource
+      - summarize_finding
+    decision: allow
+    reason: Read-only analysis and registry maintenance are allowed with logging.

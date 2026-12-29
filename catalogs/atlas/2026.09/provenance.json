@@ -1,0 +1,23 @@
+{
+  "schema": "control-tower-atlas-bundle/v1",
+  "release": "2026.09",
+  "release_date": "2026-09-15",
+  "format_version": "6.0.0",
+  "source_url": "https://raw.githubusercontent.com/mitre-atlas/atlas-data/main/dist/v6/ATLAS-2026.09.yaml",
+  "manifest_url": "https://raw.githubusercontent.com/mitre-atlas/atlas-data/main/dist/manifest.yaml",
+  "license_url": "https://github.com/mitre-atlas/atlas-data/blob/main/LICENSE",
+  "source_sha256": "935efa93e28294432d3e2f537eb94991ef8d1f8c58341cd360ea3321ddb66688",
+  "json_sha256": "1ae2b39ca2eb8c47099a9e53c995971a96858ff21c45ed4e21cafde72486bf89",
+  "manifest_sha256": "b4d6d565c05d09acb265396e60a12fefdb53cd7c409d184f3559dcab99acc66f",
+  "license_sha256": "fa6c92ab3dc75d41413884e8b38cc54cd4e72f4c8f68fc7e77824e48e3047d40",
+  "counts": {
+    "tactics": 16,
+    "techniques": 208,
+    "parent_techniques": 120,
+    "subtechniques": 88,
+    "mitigations": 40,
+    "case_studies": 73,
+    "relationships": 1355
+  },
+  "conversion": "yaml.safe_load followed by JSON serialization; all upstream fields retained"
+}

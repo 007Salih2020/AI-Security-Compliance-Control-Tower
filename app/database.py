@@ -86,6 +86,39 @@ class JsonDatabase:
             self._write_state(state)
             return saved
 
+    def replace_findings_for_source_tools(
+        self,
+        findings: Iterable[NormalizedFinding],
+        source_tools: Iterable[str],
+    ) -> List[NormalizedFinding]:
+        """Replace scanner-owned findings without disturbing other sources.
+
+        A Prowler refresh is a snapshot, not an append-only feed. Replacing only
+        Prowler-owned records removes findings that disappeared from the latest
+        scan while retaining Azure Policy, Activity Log, SARIF, and agent data.
+        """
+        target_sources = {source.strip().lower() for source in source_tools if source.strip()}
+        with self._lock:
+            state = self._read_state()
+            preserved = {
+                finding_id: finding
+                for finding_id, finding in state.findings.items()
+                if finding.source_tool.strip().lower() not in target_sources
+            }
+            removed_ids = {finding_id for finding_id in state.findings if finding_id not in preserved}
+            saved = list(findings)
+            for finding in saved:
+                finding.last_updated = utcnow_iso()
+                preserved[finding.finding_id] = finding
+            state.findings = preserved
+            state.reports = [
+                report
+                for report in state.reports
+                if not (report.target_type == "finding" and report.target_id in removed_ids)
+            ]
+            self._write_state(state)
+            return saved
+
     def save_finding(self, finding: NormalizedFinding) -> NormalizedFinding:
         self.save_findings([finding])
         return finding
@@ -112,6 +145,38 @@ class JsonDatabase:
             saved = list(models)
             state.models = {model.model_inventory_id: model for model in saved}
             state.reports = [report for report in state.reports if report.target_type != "model"]
+            self._write_state(state)
+            return saved
+
+    def replace_models_for_sources(
+        self,
+        models: Iterable[ModelInventoryRecord],
+        sources: Iterable[str],
+    ) -> List[ModelInventoryRecord]:
+        """Replace only models whose `source` is in the given set.
+
+        Used by per-platform refresh paths (e.g. Bedrock refresh should not
+        touch Azure-discovered models, and vice versa). Existing models from
+        unrelated sources are preserved as-is.
+        """
+        target_sources = {source.lower() for source in sources}
+        with self._lock:
+            state = self._read_state()
+            preserved = {
+                model_id: model
+                for model_id, model in state.models.items()
+                if (model.source or "").lower() not in target_sources
+            }
+            removed_ids = {model_id for model_id in state.models if model_id not in preserved}
+            saved = list(models)
+            for model in saved:
+                preserved[model.model_inventory_id] = model
+            state.models = preserved
+            state.reports = [
+                report
+                for report in state.reports
+                if not (report.target_type == "model" and report.target_id in removed_ids)
+            ]
             self._write_state(state)
             return saved
 

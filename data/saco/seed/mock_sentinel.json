@@ -1,0 +1,90 @@
+{
+  "workspace_id": "mock-workspace",
+  "tables": [
+    {
+      "name": "SigninLogs",
+      "last_record": "2026-06-14T08:00:00Z",
+      "record_count_7d": 16845
+    },
+    {
+      "name": "SecurityEvent",
+      "last_record": "2026-06-15T05:30:00Z",
+      "record_count_7d": 45832
+    },
+    {
+      "name": "CommonSecurityLog",
+      "last_record": null,
+      "record_count_7d": 0
+    },
+    {
+      "name": "AzureActivity",
+      "last_record": "2026-06-15T06:10:00Z",
+      "record_count_7d": 2781
+    },
+    {
+      "name": "SecurityAlert",
+      "last_record": "2026-06-15T06:00:00Z",
+      "record_count_7d": 119
+    },
+    {
+      "name": "SecurityIncident",
+      "last_record": "2026-06-15T05:55:00Z",
+      "record_count_7d": 24
+    }
+  ],
+  "connectors": [
+    {
+      "name": "CEF-Network-Firewall",
+      "type": "DataConnector",
+      "status": "Failure",
+      "failure_count": 3,
+      "last_failure": "2026-06-14T22:17:00Z"
+    },
+    {
+      "name": "Entra-ID-SignIn",
+      "type": "DataConnector",
+      "status": "Success",
+      "failure_count": 0,
+      "last_failure": null
+    }
+  ],
+  "alerts": [
+    {
+      "system_alert_id": "alert-1001",
+      "rule_name": "Impossible Travel",
+      "severity": "High"
+    },
+    {
+      "system_alert_id": "alert-1002",
+      "rule_name": "Defender Malware Detection",
+      "severity": "Medium"
+    },
+    {
+      "system_alert_id": "alert-1003",
+      "rule_name": "Defender Malware Detection",
+      "severity": "Medium"
+    }
+  ],
+  "incidents": [
+    {
+      "incident_id": "incident-501",
+      "alert_ids": [
+        "alert-1001"
+      ]
+    }
+  ],
+  "retention": [
+    {
+      "data_type": "SecurityIncident",
+      "days": 365
+    },
+    {
+      "data_type": "SigninLogs",
+      "days": 60
+    },
+    {
+      "data_type": "SecurityAlert",
+      "days": 30
+    }
+  ]
+}

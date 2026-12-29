@@ -1,0 +1,20 @@
+{
+  "policy_id": "AIPOL-001",
+  "evidence_id": "POLICY-AI-001",
+  "title": "AI Control Tower Responsible AI and Security Governance Policy",
+  "version": "1.2",
+  "approved_by": "Chief Information Security Officer",
+  "last_reviewed": "2026-01-15T10:00:00Z",
+  "next_review_due": "2027-01-15T10:00:00Z",
+  "owner": "Security Governance Office",
+  "sections": [
+    "purpose",
+    "scope",
+    "risk_management",
+    "human_oversight",
+    "data_handling",
+    "monitoring",
+    "approval"
+  ],
+  "statement": "AI services may be used only to explain deterministic evidence. They must not fabricate evidence, calculate readiness scores, or bypass human approval processes."
+}

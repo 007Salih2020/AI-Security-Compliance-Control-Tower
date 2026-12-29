@@ -25,7 +25,7 @@ def build_demo_summary() -> DemoSummary:
                 passed_findings += 1
 
     ciso_message = (
-        "ControlLens AI gives us a live inventory of AI/LLM deployments, identifies ownership gaps, "
+        "AI Control Tower gives us a live inventory of AI/LLM deployments, identifies ownership gaps, "
         "scores model risk, maps cloud and AI risks to controls, governs AI actions, evaluates AI output, "
         "and produces audit-ready evidence."
     )
@@ -69,7 +69,7 @@ def _render_markdown(
     top_findings = sorted(findings, key=lambda item: item.risk_score, reverse=True)[:5]
     top_models = sorted(models, key=lambda item: item.risk_score, reverse=True)[:5]
     lines = [
-        "# ControlLens AI Executive Summary",
+        "# AI Control Tower Executive Summary",
         "",
         "## CISO Message",
         summary.ciso_message,

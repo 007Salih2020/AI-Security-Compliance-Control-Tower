@@ -1,0 +1,47 @@
+policy_name: Contoso Bank — AI Governance Override
+version: v1
+company_id: regulated-enterprise
+extends: company
+default_decision: deny
+description: |
+  Contoso Bank tightens the Regulated Enterprise company layer. Any action not
+  explicitly allowed is denied, and outbound network actions are forbidden
+  regardless of context. Used as the sample regulated-finance customer policy.
+rules:
+  - rule_id: BANK-001
+    actions:
+      - call_external_tool
+      - send_email
+      - post_to_slack
+      - invoke_webhook
+    decision: deny
+    reason: Contoso Bank prohibits AI agents from any outbound network call.
+
+  - rule_id: BANK-002
+    actions:
+      - use_model
+    decision: deny
+    when:
+      model_provider:
+        - public_openai
+        - public_anthropic
+    reason: Contoso Bank requires only Bedrock or Azure OpenAI models in tenanted accounts.
+
+  - rule_id: BANK-003
+    actions:
+      - query_database
+    decision: require_approval
+    when:
+      data_classification:
+        - regulated
+        - confidential
+    reason: Queries against regulated data require a Bank DPO approver.
+
+  - rule_id: BANK-004
+    actions:
+      - publish_endpoint
+      - deploy_agent
+    decision: deny
+    when:
+      internet_accessible: true
+    reason: Contoso Bank prohibits public AI endpoints; all access must stay private.
